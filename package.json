@@ -1,0 +1,30 @@
+{
+  "name": "hackathon-performance-assistant",
+  "version": "1.0.0",
+  "description": "A performance assistant built for hackathon - analyzes and improves application performance",
+  "main": "src/index.js",
+  "type": "module",
+  "scripts": {
+    "start": "node src/index.js",
+    "dev": "node --watch src/index.js",
+    "test": "node --test"
+  },
+  "keywords": [
+    "performance",
+    "assistant",
+    "hackathon",
+    "analysis"
+  ],
+  "author": "",
+  "license": "MIT",
+  "dependencies": {
+    "axios": "^1.7.2",
+    "dotenv": "^16.4.5",
+    "express": "^4.19.2",
+    "multer": "^2.2.0",
+    "openai": "^4.47.1"
+  },
+  "devDependencies": {
+    "vercel": "^54.21.0"
+  }
+}

@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Performance Assistant</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <header>
+      <div class="logo">⚡ Performance Assistant</div>
+      <div class="source-badges">
+        <span id="badge-tasks" class="badge badge-off">Tasks: not loaded</span>
+        <span id="badge-slack" class="badge badge-off">Slack: not loaded</span>
+      </div>
+    </header>
+
+    <nav class="tabs">
+      <button class="tab-btn active" data-tab="sources">🔌 Sources</button>
+      <button class="tab-btn" data-tab="dashboard">📊 Dashboard</button>
+      <button class="tab-btn" data-tab="goals">🎯 Goals</button>
+      <button class="tab-btn" data-tab="chat">💬 Chat</button>
+    </nav>
+
+    <!-- ── SOURCES TAB ── -->
+    <section id="tab-sources" class="tab-content active">
+      <div class="cards">
+
+        <!-- Task Tracker Card -->
+        <div class="card">
+          <h2>📋 Task Tracker</h2>
+          <p class="hint">Upload a CSV or JSON file exported from Jira, Trello, Linear, or any task tool.</p>
+          <label class="file-label">
+            <input type="file" id="task-file" accept=".csv,.json" />
+            <span id="task-file-name">Choose file…</span>
+          </label>
+          <button id="btn-upload-tasks" class="btn btn-primary">Upload Tasks</button>
+          <div id="tasks-status" class="status-msg"></div>
+        </div>
+
+        <!-- Slack Card -->
+        <div class="card">
+          <h2>💬 Slack</h2>
+          <p class="hint">Connect a Slack channel to give the AI context from recent messages.</p>
+          <label>Bot Token</label>
+          <input type="password" id="slack-token" placeholder="xoxb-..." autocomplete="off" />
+          <label>Channel ID or Name</label>
+          <input type="text" id="slack-channel" placeholder="general or C12345ABC" />
+          <button id="btn-connect-slack" class="btn btn-primary">Connect Slack</button>
+          <div id="slack-status" class="status-msg"></div>
+        </div>
+
+      </div>
+
+      <!-- Demo Data Card -->
+      <div class="demo-banner">
+        <div class="demo-banner-text">
+          <strong>🎯 Try with Demo Data</strong>
+          <span>Load a sample marketing team dataset — 15 tasks &amp; Slack conversation — so you can explore the assistant right away.</span>
+        </div>
+        <button id="btn-load-demo" class="btn btn-demo">Load Demo Data</button>
+        <div id="demo-status" class="status-msg"></div>
+      </div>
+
+      <div class="clear-row">
+        <button id="btn-clear" class="btn btn-ghost">🗑 Clear All Sources</button>
+      </div>
+    </section>
+
+    <!-- ── DASHBOARD TAB ── -->
+    <section id="tab-dashboard" class="tab-content">
+      <div class="dash-header">
+        <div class="dash-title">📊 Performance Dashboard</div>
+        <button id="btn-refresh-dash" class="btn btn-primary btn-sm">↻ Refresh</button>
+      </div>
+
+      <!-- KPI Grid -->
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-icon">✅</div>
+          <div class="kpi-value" id="kpi-tasks-completed">—</div>
+          <div class="kpi-label">Tasks Completed</div>
+          <div class="kpi-sub" id="kpi-tasks-sub"></div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-icon">⚡</div>
+          <div class="kpi-value" id="kpi-response-time">—</div>
+          <div class="kpi-label">Slack Response Time</div>
+          <div class="kpi-sub" id="kpi-response-sub"></div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-icon">⭐</div>
+          <div class="kpi-value" id="kpi-work-quality">—</div>
+          <div class="kpi-label">Work Quality</div>
+          <div class="kpi-sub" id="kpi-quality-sub"></div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-icon">🤝</div>
+          <div class="kpi-value" id="kpi-meeting-hours">—</div>
+          <div class="kpi-label">Meeting Hours</div>
+          <div class="kpi-sub" id="kpi-meeting-sub"></div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-icon">🎯</div>
+          <div class="kpi-value" id="kpi-focus-hours">—</div>
+          <div class="kpi-label">Focus Hours</div>
+          <div class="kpi-sub" id="kpi-focus-sub"></div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-icon">🤖</div>
+          <div class="kpi-value" id="kpi-ai-usage">—</div>
+          <div class="kpi-label">AI Usage</div>
+          <div class="kpi-sub" id="kpi-ai-sub"></div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-icon">⏱</div>
+          <div class="kpi-value" id="kpi-time-saved">—</div>
+          <div class="kpi-label">Time Saved</div>
+          <div class="kpi-sub" id="kpi-time-sub"></div>
+        </div>
+        <div class="kpi-card kpi-highlight">
+          <div class="kpi-icon">🏆</div>
+          <div class="kpi-value" id="kpi-productivity">—</div>
+          <div class="kpi-label">Productivity Score</div>
+          <div class="kpi-sub" id="kpi-prod-sub"></div>
+        </div>
+      </div>
+
+      <!-- Focus Tracker -->
+      <div class="focus-tracker" id="focus-tracker">
+        <div class="focus-left">
+          <div class="focus-indicator" id="focus-indicator"></div>
+          <div class="focus-info">
+            <div class="focus-status" id="focus-status">Ready to focus</div>
+            <div class="focus-timer" id="focus-timer">00:00:00</div>
+          </div>
+        </div>
+        <div class="focus-right">
+          <button id="btn-focus-toggle" class="btn btn-focus-start">🎯 Start Focus</button>
+          <div class="focus-today" id="focus-today">Today: 0 sessions · 0m total</div>
+        </div>
+      </div>
+
+      <!-- Focus History -->
+      <div class="dash-section" id="focus-history-section">
+        <div class="dash-section-title-row">
+          <div class="dash-section-title">📅 Focus History</div>
+          <div class="focus-period-toggle">
+            <button id="btn-period-today" class="btn btn-period active">Today</button>
+            <button id="btn-period-week" class="btn btn-period">This Week</button>
+            <button id="btn-period-month" class="btn btn-period">This Month</button>
+            <input type="date" id="pick-date" class="btn-date-pick" title="Choose a specific date" />
+          </div>
+        </div>
+        <div id="focus-history-container">
+          <!-- Today: timeline view -->
+          <div id="focus-today-timeline" class="focus-timeline-wrap"></div>
+          <!-- Week/Month/Date: bar chart or timeline -->
+          <div class="weekly-focus-chart" id="weekly-focus-history" style="display:none"></div>
+        </div>
+      </div>
+
+      <!-- Status breakdown bar -->
+      <div class="dash-section">
+        <div class="dash-section-title">Task Status Breakdown</div>
+        <div class="status-bars" id="status-bars"></div>
+      </div>
+
+      <!-- Team workload -->
+      <div class="dash-section">
+        <div class="dash-section-title">Team Workload</div>
+        <div class="team-grid" id="team-grid"></div>
+      </div>
+
+      <div id="dash-empty" class="dash-empty">
+        <p>📭 No data loaded yet.</p>
+        <p>Go to <strong>Sources</strong> and click <strong>Load Demo Data</strong> to see your dashboard.</p>
+      </div>
+    </section>
+
+    <!-- ── GOALS TAB ── -->
+    <section id="tab-goals" class="tab-content">
+      <div class="goals-header">
+        <div class="goals-title">🎯 Goals</div>
+        <button id="btn-add-goal" class="btn btn-primary">+ Add Goal</button>
+      </div>
+
+      <!-- Add goal form (hidden by default) -->
+      <div class="goal-form" id="goal-form" style="display:none">
+        <input type="text" id="goal-title-input" placeholder="Goal title…" maxlength="100" />
+        <select id="goal-period-select" class="goal-period-select">
+          <option value="week">This Week</option>
+          <option value="month">This Month</option>
+          <option value="quarter">This Quarter</option>
+        </select>
+        <div class="goal-form-actions">
+          <button id="btn-save-goal" class="btn btn-primary">Save Goal</button>
+          <button id="btn-cancel-goal" class="btn btn-ghost">Cancel</button>
+        </div>
+      </div>
+
+      <!-- Period filter tabs -->
+      <div class="goal-period-tabs">
+        <button class="goal-tab active" data-period="all">All</button>
+        <button class="goal-tab" data-period="week">This Week</button>
+        <button class="goal-tab" data-period="month">This Month</button>
+        <button class="goal-tab" data-period="quarter">This Quarter</button>
+      </div>
+
+      <!-- Goals list -->
+      <div id="goals-list"></div>
+
+      <div id="goals-empty" class="goals-empty">
+        <p>No goals yet.</p>
+        <p>Click <strong>+ Add Goal</strong> to set your first goal.</p>
+      </div>
+    </section>
+
+    <!-- ── CHAT TAB ── -->
+    <section id="tab-chat" class="tab-content">
+      <div id="chat-messages"></div>
+      <div class="chat-input-row">
+        <textarea id="chat-input" rows="2" placeholder="Ask about your tasks, Slack activity, or performance…"></textarea>
+        <button id="btn-send" class="btn btn-primary">Send</button>
+      </div>
+    </section>
+
+    <script src="app.js"></script>
+  </body>
+</html>
